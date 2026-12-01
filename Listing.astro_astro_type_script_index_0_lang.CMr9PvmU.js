@@ -1,0 +1,1 @@
+var e=document.querySelector(`[data-q]`),t=[...document.querySelectorAll(`[data-list] li`)],n=document.querySelector(`[data-none]`);e?.addEventListener(`input`,()=>{let r=e.value.trim().toLowerCase(),i=0;for(let e of t){let t=!r||(e.dataset.text??``).includes(r);e.hidden=!t,t&&i++}n&&(n.hidden=!(t.length&&i===0))});
