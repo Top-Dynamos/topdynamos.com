@@ -176,3 +176,4 @@ $('rv-skip').addEventListener('click',function(){var r=compute();if(r)scenes(r,f
 $('rv-replay').addEventListener('click',function(){var r=compute();if(r)scenes(r,true);});
 [].forEach.call(document.querySelectorAll('#vmc input[type=radio]'),function(x){x.addEventListener('change',update);});
 })();
+(function(){var r=document.getElementById('rid');if(!r)return;var h=(location.hash||'').slice(1);if(/^VM-\d{8}-\d{6}$/.test(h))r.textContent=h;})();
