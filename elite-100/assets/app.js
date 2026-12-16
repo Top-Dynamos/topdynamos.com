@@ -1,0 +1,58 @@
+const pics=["/elite-100/assets/steven-m-grimes.jpg", "/elite-100/assets/jean-r-mineo.jpg", "/elite-100/assets/elery-m-shoemaker.jpg", "/elite-100/assets/carol-s-spalding.jpg", "/elite-100/assets/ilene-fennoy.jpg"];const notes=["Steven M. Grimes is a nuclear physicist and distinguished professor emeritus at Ohio University.", "Jean R. Mineo leads Bellforge Arts Center, where two former hospital buildings are being restored for the arts.", "Elery M. Shoemaker has spent decades developing leaders in nuclear power operations.", "Carol S. Spalding’s work in community colleges connects access to education with workforce development.", "Ilene Fennoy’s career in pediatric endocrinology spans clinical care, research on childhood obesity and medical leadership."];
+const names=["Steven M. Grimes", "Jean R. Mineo", "Elery M. Shoemaker", "Carol S. Spalding", "Ilene Fennoy"],fields=["Nuclear physics", "Arts leadership", "Power generation", "Higher education", "Pediatric endocrinology"],lines=["A lifetime in research", "A new stage for Medfield", "Leading teams in nuclear power", "Opening doors to college", "Research and leadership in child health"];
+function face(i){return '<img src="'+pics[i]+'" alt="'+names[i]+'"><div class=shade></div><div class=mast>Elite <i>100</i></div><small>TOP 100 · '+['SCIENCE','ARTS','ENERGY','EDUCATION','PHYSICIANS'][i]+' · CONCEPT</small><div class=title><b>'+fields[i]+'</b>'+names[i]+'<span>'+lines[i]+'</span></div>'}
+let active=4,stage=0,layout=0,spread=0;
+const f=order.elements,sets=order.querySelectorAll('fieldset'),opts=['Front cover','4 pages','3 pages','2 pages','Full page'],editions=['Healthcare','Real Estate','Finance','40 Under 40','Women Professionals','30 Under 30','Science','Arts','Energy','Education','Help me choose'];
+const topics=["Which research question still draws you back to the lab?", "What do you want the community to find here?", "What makes a team comfortable speaking up?", "What helps a working adult return to college?", "What happens when pediatric care and research inform one another?"];
+const focus=["A life in the lab", "A new stage for Medfield", "Leading a team", "The door to college", "The questions children ask"];
+const descriptions=[
+['Lead the issue.','Put your portrait and headline on the front, with the full story inside.','Cover design and headline','Inside feature length of your choice','Availability confirmed in writing'],
+['A story in two chapters.','Use the first spread for your career and the second for a project that changed your approach.','Two facing spreads','Interview and milestone timeline','Room for additional photography'],
+['Make space for a turning point.','Open with a two-page profile, then dedicate a third page to a project or milestone.','Two-page opening spread','One additional feature page','Project or career highlights'],
+['Face to face.','Pair a full portrait with a focused interview on the facing page.','Two facing pages','Portrait and professional introduction','A central interview question'],
+['One page, one clear idea.','Bring your portrait, role and a defining achievement together in a concise profile.','One dedicated page','Portrait and short biography','A highlight from your career']];
+const options=a=>a.map(x=>'<option>'+x+'</option>').join('');
+f.issue.innerHTML=options(editions);f.size.innerHTML=options(opts.slice(1));
+formatsBar.innerHTML=opts.map((x,i)=>'<button data-act="chooseLayout('+i+')">'+x+'</button>').join('');
+editionList.innerHTML=editions.slice(0,6).map((x,i)=>'<button data-act="setEdition('+i+')">'+x+'</button>').join('');
+function setEdition(i){f.issue.selectedIndex=i;sync()}
+profiles.innerHTML=names.map((x,i)=>'<button data-act="inspectProfile('+i+')"><img alt="" src="'+pics[i]+'"><span>'+x+' ↗</span><small>'+fields[i]+'</small></button>').join('');
+function inspectProfile(i){lead(i);if(layout===0)chooseLayout(3);document.querySelector('#layouts').scrollIntoView()}
+function lead(i){
+active=i;let seq=[0,1,4,2,3],pos=seq.indexOf(i);seq=seq.map((_,k)=>seq[(pos+k+3)%5]);
+if(!rack.children.length)rack.innerHTML=names.map((n,j)=>'<button class=cover data-act="lead('+j+')">'+face(j)+'</button>').join('');
+Array.from(rack.children).forEach((b,j)=>{b.style.order=seq.indexOf(j);b.style.setProperty('--angle',((seq.indexOf(j)-2)*4)+'deg');b.setAttribute('aria-pressed',j===i)});
+Array.from(thumbs.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));coverName.textContent=names[i];kitCover.innerHTML=face(i);phone.innerHTML='<img src="'+pics[i]+'" alt=""><div><b>ELITE 100</b>'+focus[i]+'</div>';spread=0;draw()}
+thumbs.innerHTML=names.map((n,i)=>'<button data-act="lead('+i+')"><img alt="'+n+'" src="'+pics[i]+'"></button>').join('');
+function chooseLayout(i){layout=i;spread=0;f.cover.checked=i===0;if(i)f.size.selectedIndex=i-1;draw();sync()}
+function enlarge(){readerPages.innerHTML=book.innerHTML;reader.showModal();reader.scrollTop=0}
+const contextLines=["Research can outlast a job title. For Grimes, publications continued long after his doctorate.", "Two buildings on the former Medfield State Hospital campus are finding a second life.", "A long career in power generation brings the work of developing teams into focus.", "At Rowan-Cabarrus Community College, workforce preparation is part of the story of access.", "A question from a family can point to a new avenue for research."];
+function draw(){
+let i=active,photo='<img alt="'+names[i]+'" src="'+pics[i]+'">',copy='<div class=copy>',head='<label>'+fields[i]+'</label>',title='<strong>'+names[i]+'</strong>';
+let pages=[photo+copy+head+title+notes[i]+'</div>',copy+'<label>Inside the interview</label><strong>'+focus[i]+'</strong><hr>'+contextLines[i]+'<em>'+topics[i]+'</em><hr><label>Interview brief</label><br>Which moment changed how you work?</div>',photo+copy+'<label>Career notes</label><strong>'+lines[i]+'</strong><em>What changed next?</em>Trace one decision from the first observation to the result.</div>',copy+'<label>Field notes</label><strong>The next chapter</strong><hr><em>01 &nbsp; The challenge</em>Describe the question that started the work.<em>02 &nbsp; The decision</em>Which choices mattered most, and why?<em>03 &nbsp; The result</em>What will you carry forward into your next project?</div>'];
+let g=[[],[0,1,2,3],[0,1,2],[0,1],[0]][layout];
+document.querySelector('.previewGrid').classList.toggle('overview',g.length>2);
+book.dataset.count=readerPages.dataset.count=g.length;
+book.innerHTML=g.length?g.map(j=>'<div class="sheet '+(j===2?'darkleaf':'')+'">'+pages[j]+'<footer>ELITE 100 · CONCEPT <span>0'+(j+1)+'</span></footer></div>').join(''):'<div class=cover>'+face(i)+'</div>';
+folioLabel.textContent=opts[layout]+' / '+fields[i];layoutTitle.textContent=descriptions[layout][0];layoutCopy.textContent=descriptions[layout][1];features.innerHTML=descriptions[layout].slice(2).map(x=>'<li>'+x+'</li>').join('');add.textContent=layout===0?'Request cover pricing ↗':'Get a written quote ↗';Array.from(formatsBar.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===layout))}
+function goQuote(){step(0);document.querySelector('#quote').scrollIntoView()}
+function badge(k){let c=k?'#173961':'#101925',g=k?'#d4e6f7':'#e4bf75';return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 340"><circle cx="160" cy="160" r="155" fill="'+c+'" stroke="'+g+'" stroke-width="6"/><circle cx="160" cy="160" r="141" fill="none" stroke="'+g+'" stroke-width="2"/><circle cx="160" cy="160" r="130" fill="none" stroke="'+g+'" stroke-width="5" stroke-dasharray="1 8"/><g text-anchor="middle" fill="'+g+'" font-family="Georgia,serif"><text x="160" y="82" font-size="14" letter-spacing="3">'+(k?'TOP DYNAMOS':'ELITE 100')+'</text><path d="M85 100h150M85 203h150" stroke="'+g+'"/><text x="160" y="180" font-size="82" font-weight="bold">'+(k?'TD':'100')+'</text><text x="160" y="232" font-size="15" letter-spacing="2">'+(k?'PUBLISHING CLIENT':'MAGAZINE CLIENT')+'</text><text x="160" y="260" font-size="13">ONBOARDED</text></g><path fill="'+g+'" d="M62 280H258L245 316H75Z"/><text x="160" y="303" font-family="Arial" font-size="13" text-anchor="middle" letter-spacing="2" fill="'+c+'">SAMPLE</text></svg>'}
+const sealsHTML=[0,1].map(k=>'<img alt="'+(k?'Top Dynamos':'Elite 100')+' sample badge" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(badge(k))+'">');seals.innerHTML=sealsHTML.join('');miniMarks.innerHTML=seals.innerHTML;
+function onboard(){issued.innerHTML=sealsHTML.map((x,k)=>'<a download="'+(k?'TopDynamos':'Elite100')+'-sample.svg" href="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(badge(k))+'">'+x+'Download SVG ↓</a>').join('');afterSale.showModal()}
+const root=document.getElementById('td').shadowRoot;
+if(root){const more=root.querySelector('.mobileTop');root.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>more.open=false));document.addEventListener('click',e=>{if(!e.composedPath().includes(more))more.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'){more.open=false;root.activeElement?.blur()}})}
+function sync(){Array.from(editionList.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===f.issue.selectedIndex));editionNote.textContent='Preferred edition · '+f.issue.value+', added to your quote request.';let digital=f.format.selectedIndex===0;printFields.hidden=digital;f.copies.disabled=f.city.disabled=digital;selection.textContent=[f.subject.value,f.issue.value,f.size.value,f.format.value+(digital?'':' · '+f.copies.value+' printed'),digital?'':f.city.value,f.cover.checked?'Cover availability requested':'',f.spot.checked?'Homepage spotlight requested':''].filter(Boolean).join('\n')}
+function step(i){stage=i;sync();sets.forEach((s,j)=>s.hidden=s.disabled=i!==j);back.hidden=i===0||i===3;progress.textContent=i===3?'Request ready':'Step '+(i+1)+' of 3';next.textContent=['Continue →','Review request →','Send request →','Start over'][i];review.textContent=[selection.textContent,f.buyer.value,f.mail.value,f.role.value,f.idea.value].join('\n');if(i!==0)order.scrollIntoView()}
+order.oninput=sync;order.onsubmit=e=>{e.preventDefault();if(stage===2)sendRequest();if(stage===3){order.reset();chooseLayout(0);step(0)}else step(stage+1);order.scrollIntoView()};
+f.size.onchange=()=>{layout=f.cover.checked?0:f.size.selectedIndex+1;spread=0;draw();sync()};f.cover.onchange=f.size.onchange;f.size.selectedIndex=2;lead(4);chooseLayout(0);step(0);
+document.querySelectorAll('a[href="#quote"]').forEach(a=>a.addEventListener('click',()=>{if(stage!==0)step(0)}));
+
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var a=el.getAttribute('data-act'),m;
+if(a==='enlarge()')return enlarge();if(a==='goQuote()')return goQuote();if(a==='onboard()')return onboard();
+if(a==='step(stage-1)')return step(stage-1);if(a==='reader.close()')return reader.close();if(a==='afterSale.close()')return afterSale.close();
+if(a==='lead((active+4)%5)')return lead((active+4)%5);if(a==='lead((active+1)%5)')return lead((active+1)%5);
+if(m=/^(lead|chooseLayout|setEdition|inspectProfile)\((\d+)\)$/.exec(a))return ({lead:lead,chooseLayout:chooseLayout,setEdition:setEdition,inspectProfile:inspectProfile})[m[1]](+m[2]);
+console.error('Unhandled action',a)});
+
+function sendRequest(){var body='Elite 100 Magazine quote request\n\n'+review.textContent+'\n\nSent from topdynamos.com/elite-100';
+var a=document.createElement('a');a.href='mailto:admin@topdynamos.com?subject='+encodeURIComponent('Elite 100 Magazine quote request: '+f.buyer.value)+'&body='+encodeURIComponent(body);document.body.appendChild(a);a.click();a.remove()}
